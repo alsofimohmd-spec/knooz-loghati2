@@ -1,0 +1,26 @@
+# Netlify — نشر موقع ثابت دون أي خطوة بناء (Build)
+# الموقع HTML/CSS/JS صِرف يعمل مباشرة من مجلد الجذر.
+[build]
+  publish = "."
+  command = ""
+
+# SPA fallback: أي مسار غير موجود يوجَّه للصفحة الرئيسة (الملفات الثابتة تسبق دائماً)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false
+
+# ترويسات أمان خفيفة لا تعيق التضمين في معاينات المدارس
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+# صور المنصة وأصواتها: تخزين مؤقت قصير لتجنّب تعليق النسخ القديمة عند التحديث
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

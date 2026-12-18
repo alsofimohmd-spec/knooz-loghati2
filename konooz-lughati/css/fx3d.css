@@ -1,0 +1,170 @@
+/* =====================================================================
+   fx3d.css — طبقة التفاعل والرسوم ثلاثية الأبعاد (إضافة 2)
+   جزيرة كنوز دوّارة بالسحب • صندوق كنز يُفتح بالضغط • فقاعات حروف ناطقة
+   CSS 3D صرف بلا مكتبات: يعمل دون إنترنت وعلى file:// كما بقية المنصة.
+===================================================================== */
+
+/* ---------- فقاعات الحروف الناطقة فوق الصورة الرئيسة ---------- */
+.hero-wrap{position:relative}
+.letter-field{position:absolute;inset:0;pointer-events:none;z-index:3}
+.letter-bubble{
+  position:absolute;pointer-events:auto;width:54px;height:54px;border-radius:50%;
+  font-size:27px;font-weight:800;color:#fff;border:3px solid rgba(255,255,255,.9);
+  background:radial-gradient(circle at 32% 28%, #7ef0c1 0%, var(--green3) 55%, var(--green) 100%);
+  box-shadow:0 6px 0 rgba(8,59,45,.7), 0 14px 22px rgba(10,45,36,.35), inset 0 3px 6px rgba(255,255,255,.55);
+  display:grid;place-items:center;animation:letterFloat 2.8s ease-in-out infinite alternate;
+  text-shadow:0 2px 3px rgba(0,0,0,.3);min-height:0;padding:0;
+}
+.letter-bubble:nth-child(even){
+  background:radial-gradient(circle at 32% 28%, #ffe9a8 0%, var(--gold2) 55%, #b98a2c 100%);
+  color:#5a3d00;box-shadow:0 6px 0 rgba(122,82,4,.7), 0 14px 22px rgba(122,82,4,.3), inset 0 3px 6px rgba(255,255,255,.6);
+}
+.letter-bubble:nth-child(1){top:9%;inset-inline-start:6%}
+.letter-bubble:nth-child(2){top:16%;inset-inline-start:16%;animation-delay:.5s}
+.letter-bubble:nth-child(3){top:8%;inset-inline-end:14%;animation-delay:1s}
+.letter-bubble:nth-child(4){top:20%;inset-inline-end:5%;animation-delay:1.5s}
+.letter-bubble:nth-child(5){bottom:10%;inset-inline-start:10%;animation-delay:.8s}
+.letter-bubble:nth-child(6){bottom:14%;inset-inline-end:10%;animation-delay:1.9s}
+.letter-bubble:nth-child(7){bottom:8%;inset-inline-start:44%;animation-delay:2.3s}
+@keyframes letterFloat{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-13px) rotate(5deg)}}
+.letter-bubble:hover{filter:brightness(1.12)}
+.letter-bubble.bounce{animation:letterBounce .55s ease}
+@keyframes letterBounce{35%{transform:scale(1.35) rotate(-8deg)}70%{transform:scale(.92) rotate(6deg)}}
+@media (max-width:640px){
+  .letter-bubble{width:42px;height:42px;font-size:21px}
+  .letter-bubble:nth-child(n+6){display:none}
+}
+
+/* شرارات احتفالية تنطلق من العنصر المتفاعل */
+.spark{
+  position:fixed;z-index:70;pointer-events:none;font-size:20px;line-height:1;
+  animation:sparkFly .72s ease-out forwards;will-change:transform,opacity;
+}
+@keyframes sparkFly{
+  0%{transform:translate(-50%,-50%) scale(.5) rotate(0deg);opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(160deg);opacity:0}
+}
+
+/* ---------- جزيرة الكنوز: حلقة ثلاثية الأبعاد دوّارة بالسحب ---------- */
+.stage3d{
+  position:relative;border-radius:26px;overflow:hidden;margin-bottom:18px;
+  border:2px solid var(--gold2);
+  background:linear-gradient(180deg,#0d4a3c 0%, var(--green) 60%, #0a3a2f 100%);
+  box-shadow:0 22px 40px rgba(20,73,63,.3), inset 0 2px 0 rgba(255,255,255,.25);
+  animation:popIn .5s cubic-bezier(.2,1.4,.4,1) both;
+}
+.stage3d::before{ /* صورة الجزيرة ثلاثية الأبعاد كخلفية شفافة */
+  content:"";position:absolute;left:50%;bottom:-38%;transform:translateX(-50%);
+  width:min(620px,120%);height:78%;border-radius:50%;
+  background:url("../assets/treasure-3d.jpg") center 62%/cover no-repeat;
+  opacity:.28;filter:saturate(1.15);
+  -webkit-mask-image:radial-gradient(ellipse at center, #000 30%, transparent 72%);
+          mask-image:radial-gradient(ellipse at center, #000 30%, transparent 72%);
+}
+.stage3d-head{
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:14px 18px 0;color:#ffeec2;
+}
+.stage3d-head h3{margin:0;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.ring-btn{min-height:46px;padding:6px 16px;font-size:19px}
+.stage3d-view{
+  position:relative;z-index:1;height:252px;perspective:1250px;overflow:hidden;
+  cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+}
+.stage3d-view.dragging{cursor:grabbing}
+.ring3d{
+  position:absolute;left:50%;top:50%;width:var(--panel-w,178px);height:186px;
+  margin:calc(var(--panel-w,178px) / -2) 0 0 calc(var(--panel-w,178px) / -2);
+  transform-style:preserve-3d;will-change:transform;
+}
+.panel3d{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:22px;border:3px solid rgba(255,255,255,.9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:21px;font-weight:800;line-height:1.5;padding:12px;text-align:center;min-height:0;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.45), inset 0 -10px 18px rgba(0,0,0,.18);
+}
+.panel3d .panel-ic{font-size:42px;filter:drop-shadow(0 7px 9px rgba(0,0,0,.35));animation:bob 3s ease-in-out infinite}
+.panel3d small{font-size:15px;font-weight:400}
+.panel3d.tile-w small,.panel3d.tile-c small{color:#7c3f00}
+.panel3d:hover{filter:brightness(1.1)}
+.stage3d-view.dragging .panel3d{pointer-events:none}
+.ring-shadow{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  width:min(430px,74%);height:26px;border-radius:50%;z-index:0;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, transparent 68%);
+}
+.stage3d-hint{position:relative;z-index:2;text-align:center;color:#d9f3e7;margin:0;padding:0 16px 14px;font-size:17px}
+@media (max-width:640px){ .stage3d-view{height:228px} .stage3d-head h3{font-size:20px} }
+
+/* ---------- صندوق الكنز التفاعلي (يُفتح بالضغط) ---------- */
+.chest-scene{float:inline-start;margin:2px 22px 10px 0;width:222px;max-width:62vw;perspective:950px}
+@media (max-width:640px){ .chest-scene{float:none;margin:0 auto 12px} }
+.chest-float{transform-style:preserve-3d;animation:chestFloat 4.2s ease-in-out infinite}
+@keyframes chestFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.chest3d{
+  position:relative;height:192px;margin:0 auto;cursor:pointer;outline-offset:4px;
+  transform-style:preserve-3d;transform:rotateX(-9deg) rotateY(-15deg);
+}
+.chest3d:focus-visible{outline:4px solid #b7791f;border-radius:20px}
+.chest-back{
+  position:absolute;top:30px;inset-inline-start:24px;width:174px;height:74px;z-index:0;
+  border-radius:88px 88px 10px 10px;background:linear-gradient(180deg,#5d3a1a,#3c2210);
+  transform:translateZ(-40px);
+}
+.chest-gems{position:absolute;top:56px;inset-inline-start:30px;width:162px;height:64px;z-index:1}
+.mini-gem{
+  position:absolute;width:27px;height:27px;transform:rotate(45deg) translateY(24px) scale(.55);
+  border-radius:6px;transition:transform .55s cubic-bezier(.2,1.5,.4,1);opacity:.55;
+  box-shadow:inset 0 3px 5px rgba(255,255,255,.65), 0 3px 6px rgba(0,0,0,.25);
+}
+.chest3d.open .mini-gem{transform:rotate(45deg) translateY(0) scale(1);opacity:1}
+.mg1{inset-inline-start:8px;top:16px;background:linear-gradient(135deg,#7ef0c1,#0d9d6c)}
+.mg2{inset-inline-start:46px;top:2px;width:34px;height:34px;background:linear-gradient(135deg,#a5f3fc,#0284c7);transition-delay:.06s}
+.mg3{inset-inline-start:88px;top:14px;background:linear-gradient(135deg,#ffe9a8,#d97706);transition-delay:.12s}
+.mg4{inset-inline-start:120px;top:4px;width:31px;height:31px;background:linear-gradient(135deg,#fbcfe8,#db2777);transition-delay:.18s}
+.mg5{inset-inline-start:66px;top:26px;width:23px;height:23px;background:linear-gradient(135deg,#ddd6fe,#7c3aed);transition-delay:.24s}
+.chest7d-spark{position:absolute;font-size:21px;opacity:0;z-index:4;pointer-events:none}
+.chest3d.open .chest7d-spark{animation:sparkleLoop 1.7s ease-in-out infinite}
+.cs1{top:26px;inset-inline-start:20px}.cs2{top:12px;inset-inline-start:104px;animation-delay:.55s!important}
+.cs3{top:34px;inset-inline-end:16px;animation-delay:1.1s!important}
+@keyframes sparkleLoop{0%,100%{opacity:0;transform:scale(.5) rotate(0deg)}45%{opacity:1;transform:scale(1.3) rotate(40deg)}}
+.chest-body{
+  position:absolute;bottom:22px;inset-inline-start:16px;width:190px;height:94px;z-index:2;
+  border-radius:14px;border:3px solid #8a5a0a;
+  background:
+    linear-gradient(90deg,transparent 0 26px, #e9b949 26px 44px, transparent 44px 146px, #e9b949 146px 164px, transparent 164px),
+    repeating-linear-gradient(180deg,#a06a35 0 13px,#8a5527 13px 26px);
+  box-shadow:inset 0 4px 0 rgba(255,255,255,.25), inset 0 -12px 18px rgba(0,0,0,.28), 0 16px 26px rgba(60,34,8,.35);
+}
+.chest-lock{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:44px;height:50px;border-radius:10px;
+  background:linear-gradient(180deg,#ffe9a8,#d9a521);border:3px solid #8a5a0a;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.7), 0 5px 10px rgba(0,0,0,.3);
+}
+.chest-lock::after{
+  content:"";position:absolute;left:50%;top:12px;transform:translateX(-50%);
+  width:11px;height:17px;border-radius:6px;background:#4a2c07;
+  box-shadow:0 12px 0 -4px #4a2c07;
+}
+.chest-lid{
+  position:absolute;top:24px;inset-inline-start:16px;width:190px;height:80px;z-index:3;
+  border-radius:96px 96px 12px 12px;border:3px solid #8a5a0a;border-bottom-width:5px;
+  background:
+    linear-gradient(90deg,transparent 0 26px, #e9b949 26px 44px, transparent 44px 146px, #e9b949 146px 164px, transparent 164px),
+    repeating-linear-gradient(180deg,#b57e42 0 12px,#96622e 12px 24px);
+  box-shadow:inset 0 5px 0 rgba(255,255,255,.3), inset 0 -10px 14px rgba(0,0,0,.22);
+  transform-origin:50% 92%;
+  transition:transform .75s cubic-bezier(.3,1.3,.4,1);
+}
+.chest3d.open .chest-lid{transform:rotateX(63deg)}
+.chest-shadow{
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:196px;height:24px;border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(60,34,8,.45) 0%, transparent 68%);
+}
+.chest-hint{text-align:center;font-size:16px;color:#8a5a0a;font-weight:700;margin:2px 0 0}
+
+/* ---------- طباعة: إخفاء المشاهد التفاعلية ---------- */
+@media print{
+  .stage3d,.letter-field,.chest-scene,.spark{display:none!important}
+}

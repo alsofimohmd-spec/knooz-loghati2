@@ -1,0 +1,16 @@
+{
+  "name": "كنوز لغتي",
+  "short_name": "كنوز لغتي",
+  "description": "تحديات لغوية ممتعة للصفوف الأول إلى الثالث — كل مهارة كنز، وكل إنجاز جوهرة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f7f2e7",
+  "theme_color": "#14493f",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "hero.jpg", "sizes": "968x645", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
